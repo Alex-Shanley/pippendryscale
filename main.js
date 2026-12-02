@@ -62,13 +62,22 @@ function seriesWash(){
 
 // ---- series: scroll-driven 3D vessel (needs WebGL, ES module import maps, and motion allowed)
 const can3D=!reduced&&!!window.HTMLScriptElement&&HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap')&&(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})();
+// practice scene: one step at a time while the vessel is thrown (0–⅓), incised (⅓–⅔) and glazed (⅔–1)
+const practiceEl=document.querySelector('.practice'),steps=[...practiceEl.querySelectorAll('.process li')];
+let stepNow=-1;
+function practiceStep(p){
+ practiceEl.style.setProperty('--p',p.toFixed(4));
+ const k=p<0.33?0:p<0.66?1:2;if(k===stepNow)return;stepNow=k;
+ steps.forEach((li,i)=>{li.classList.toggle('active',i===k);li.setAttribute('aria-hidden',i===k?'false':'true')});
+}
 if(can3D){
- document.documentElement.classList.add('three-on');
+ document.documentElement.classList.add('three-on');practiceStep(0);
  const seriesEl=document.getElementById('series');
  const go=()=>import('./series3d.js').then(m=>{
-   m.start({series:seriesEl,screens:[...seriesEl.querySelectorAll('.screen')],onBg:c=>{const hex='#'+c.getHexString();seriesEl.style.backgroundColor=hex;seriesEl.style.color=contrast(hex,'#ffffff')>=4.5?'#fff':'#161412'}});
+   m.start({series:seriesEl,screens:[...seriesEl.querySelectorAll('.screen')],onBg:c=>{const hex='#'+c.getHexString();seriesEl.style.backgroundColor=hex;seriesEl.style.color=contrast(hex,'#ffffff')>=4.5?'#fff':'#161412'},
+    practice:practiceEl,onPractice:practiceStep});
  }).catch(err=>{ // CDN blocked or WebGL failed: back to the photos
-   console.warn('3D series unavailable, using photos',err);document.documentElement.classList.remove('three-on');document.querySelector('.series-gl')?.remove();if(started)seriesWash();
+   console.warn('3D series unavailable, using photos',err);document.documentElement.classList.remove('three-on');steps.forEach(li=>li.removeAttribute('aria-hidden'));document.querySelector('.series-gl')?.remove();if(started)seriesWash();
  });
  // lazy: fetch three.js only when #series is about a screen away, so the hero loads first
  const lazy=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){lazy.disconnect();go()}},{rootMargin:'120% 0px'});
@@ -80,8 +89,37 @@ function init(){
  // With the 3D vessel, series3d.js drives the background; otherwise the photo pieces get the GSAP wash.
  if(!document.documentElement.classList.contains('three-on'))seriesWash();
  // Counters run once, the first time they come into view.
- document.querySelectorAll('[data-n]').forEach(el=>{const v={n:0};el.textContent='0';
+ if(!retroPin)document.querySelectorAll('[data-n]').forEach(el=>{const v={n:0};el.textContent='0';
   gsap.to(v,{n:+el.dataset.n,duration:1.6,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 85%',once:true},onUpdate:()=>el.textContent=Math.round(v.n)})});
+}
+
+// ---- retrospective: pinned; the portrait grows from its frame to full screen, the copy turns white
+// over it and the counters climb with scroll (never back down). Off with reduced motion.
+const retroPin=!reduced;
+if(retroPin){
+ document.documentElement.classList.add('retro-pin');
+ const sec=document.getElementById('retrospective'),stage=sec.querySelector('.retro-stage'),fig=sec.querySelector('.portrait'),copy=sec.querySelector('.retro-copy');
+ const nums=[...sec.querySelectorAll('[data-n]')];nums.forEach(n=>n.textContent='0');
+ const clamp=x=>Math.min(1,Math.max(0,x)),sm=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)},io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,L=(a,b,t)=>a+(b-a)*t;
+ let best=0,queued=false;
+ const update=()=>{queued=false;
+  const W=innerWidth,H=innerHeight,r=sec.getBoundingClientRect(),p=clamp(-r.top/Math.max(1,r.height-H));
+  const mob=W<768,fh=mob?H*.28:Math.min(W*.425*1.25,H*.8);
+  const f=mob?{l:W*.05,t:H*.09,w:W*.9,h:fh}:{l:W*.05,t:(H-fh)/2,w:W*.425,h:fh};
+  const e=io(sm(.04,.42,p));
+  fig.style.left=L(f.l,0,e)+'px';fig.style.top=L(f.t,0,e)+'px';fig.style.width=L(f.w,W,e)+'px';fig.style.height=L(f.h,H,e)+'px';fig.style.borderRadius=L(6,0,e)+'px';
+  // the copy and shade follow how much of the copy the growing image actually covers
+  const fx=L(f.l,0,e)+L(f.w,W,e),fy=L(f.t,0,e)+L(f.h,H,e),cr=copy.getBoundingClientRect();
+  const cover=mob?clamp((fy-cr.top)/cr.height):clamp((fx-cr.left)/cr.width);
+  const shade=sm(.02,.5,cover),w=sm(.12,.55,cover);
+  stage.style.setProperty('--shade',shade.toFixed(3));
+  const c=Math.round(L(22,255,w)),c2=Math.round(L(20,255,w)),c3=Math.round(L(18,255,w));copy.style.setProperty('--copy',`rgb(${c},${c2},${c3})`);
+  best=Math.max(best,sm(.45,.78,p));const k=1-Math.pow(1-best,3);nums.forEach(n=>n.textContent=Math.round(+n.dataset.n*k));
+  const dark=shade>.55;sec.dataset.nav=dark?'dark':'light';if(dark)sec.dataset.tint='#1c1816';else delete sec.dataset.tint;
+  navTone();
+ };
+ const req=()=>{if(!queued){queued=true;requestAnimationFrame(update)}};
+ addEventListener('scroll',req,{passive:true});addEventListener('resize',req);req(); // first run next frame, after the nav code below is ready
 }
 
 // ---- images: warm placeholder until loaded, then fade in

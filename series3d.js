@@ -82,8 +82,15 @@ const SERIES = [
     mat: { roughness: 0.16, clearcoat: 1, sheen: 0, transmission: 0, iridescence: 1, bumpScale: 0.9 },
   },
 ];
+// Studio practice: a centred lump of clay (closed, so "opening" it pulls the inner wall out) that is
+// thrown up into the Tanami form, incised, then glazed.
+const LUMP = { H: 0.42, foot: 0.3, closed: true, r: h => 0.34 * Math.pow(1 - Math.pow(h, 3), 0.5) + 0.02 };
+const CLAY_MAT = { roughness: 0.55, clearcoat: 0.12, sheen: 0.3, transmission: 0.08, iridescence: 0, bumpScale: 1.6 };
+const SHAPES = [...SERIES.map(s => s.shape), LUMP];
+const MATS = [...SERIES.map(s => s.mat), CLAY_MAT];
+const TANAMI = 1, CLAY = 5;
 const MAX_H = Math.max(...SERIES.map(s => s.shape.H));
-const MAX_R = SERIES.map(s => { let m = 0; for (let k = 0; k <= 40; k++) m = Math.max(m, s.shape.r(k / 40)); return m + WALL; });
+const MAX_R = SHAPES.map(sh => { let m = 0; for (let k = 0; k <= 40; k++) m = Math.max(m, sh.r(k / 40)); return m + WALL; });
 
 // ---------------------------------------------------------------- textures
 // Canvas x runs around the vessel (u); canvas y runs along the profile (v), flipped:
@@ -226,7 +233,16 @@ function paintLustre() {
   interior(ctx, '#a3141f', '#5c0b12');
   return [c, b];
 }
-const PAINTERS = [paintBreakaway, paintTanami, paintKimberley, paintPakistan, paintLustre];
+// raw porcelain: warm off-white, faint slip streaks, strong throwing rings
+function paintClay() {
+  const [c, ctx] = canvas(), [b, bctx] = canvas();
+  throwingRings(bctx, 22);
+  ctx.fillStyle = '#ebe5db'; ctx.fillRect(0, 0, TEX_W, TEX_H);
+  for (let y = 0; y < TEX_H; y += 3) { const v = 1 - y / TEX_H, a = 0.05 + 0.05 * Math.sin(v * 160); ctx.fillStyle = `rgba(170,150,130,${a.toFixed(3)})`; ctx.fillRect(0, y, TEX_W, 1); }
+  for (let i = 0; i < 6000; i++) { ctx.fillStyle = `rgba(120,100,85,${rand() * 0.08})`; ctx.fillRect(rand() * TEX_W, rand() * TEX_H, 2, 2); }
+  return [c, b];
+}
+const PAINTERS = [paintBreakaway, paintTanami, paintKimberley, paintPakistan, paintLustre, paintClay];
 
 // Lustre film thickness varies around and up the vessel, so the rainbow shifts as it turns
 // (a symmetric vessel spinning in place would otherwise show the same view angles forever).
@@ -249,7 +265,7 @@ function texture(c, srgb) {
 }
 
 // ---------------------------------------------------------------- scene
-export function start({ series, screens, onBg }) {
+export function start({ series, screens, onBg, practice = null, onPractice = () => {} }) {
   const canvasEl = document.createElement('canvas');
   canvasEl.className = 'series-gl'; canvasEl.setAttribute('aria-hidden', 'true');
   document.body.appendChild(canvasEl);
@@ -279,7 +295,7 @@ export function start({ series, screens, onBg }) {
   scene.add(key, rim, fill);
 
   // geometry: one lathe per series, positions + analytic normals stored once
-  const geos = SERIES.map(s => new THREE.LatheGeometry(profile(s.shape), SEGMENTS));
+  const geos = SHAPES.map(sh => new THREE.LatheGeometry(profile(sh), SEGMENTS));
   const targets = geos.map(g => {
     const n = g.attributes.normal.array;
     for (let i = 0; i < n.length; i += 3) if (!(n[i] ** 2 + n[i + 1] ** 2 + n[i + 2] ** 2 > 1e-8) || Number.isNaN(n[i])) { n[i] = 0; n[i + 1] = 1; n[i + 2] = 0; }
@@ -302,13 +318,22 @@ export function start({ series, screens, onBg }) {
     side: THREE.DoubleSide,
   });
   // blend each series' colour and bump maps in the shader, so textures morph with the shape
-  const uni = { mapB: { value: maps[1].map }, bumpB: { value: maps[1].bump }, uMix: { value: 0 } };
-  const MIX = 'mix( texture2D( bumpMap, $1 ), texture2D( bumpB, $1 ), uMix )';
+  const uni = { mapB: { value: maps[1].map }, bumpB: { value: maps[1].bump }, uMix: { value: 0 },
+    uPractice: { value: 0 }, uIncise: { value: 0 }, uGlaze: { value: 0 }, uV0: { value: vForHeight(0) }, uV1: { value: V_OUTER_END } };
+  const MIX = 'mix( texture2D( bumpMap, $1 ), texture2D( bumpB, $1 ), bumpMixAt( $1 ) )';
+  const HEAD = `uniform sampler2D mapB;
+uniform sampler2D bumpB;
+uniform float uMix, uPractice, uIncise, uGlaze, uV0, uV1;
+// practice: B (incised lines / glaze) is revealed below an edge that climbs the outer wall, then the inside
+float revealAt( float v, float k ) { float e = mix( uV0 - 0.03, 1.03, k ); return 1.0 - smoothstep( e - 0.012, e + 0.012, v ); }
+float mapMixAt( vec2 uv ) { return uPractice > 0.5 ? revealAt( uv.y, uGlaze ) : uMix; }
+float bumpMixAt( vec2 uv ) { return uPractice > 0.5 ? revealAt( uv.y, uIncise ) : uMix; }
+`;
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, uni);
-    sh.fragmentShader = 'uniform sampler2D mapB;\nuniform sampler2D bumpB;\nuniform float uMix;\n' + sh.fragmentShader
+    sh.fragmentShader = HEAD + sh.fragmentShader
       .replace('#include <bumpmap_pars_fragment>', THREE.ShaderChunk.bumpmap_pars_fragment.replace(/texture2D\(\s*bumpMap,\s*([^)]*?)\s*\)/g, MIX))
-      .replace('#include <map_fragment>', THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'mix( texture2D( map, vMapUv ), texture2D( mapB, vMapUv ), uMix )'));
+      .replace('#include <map_fragment>', THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'mix( texture2D( map, vMapUv ), texture2D( mapB, vMapUv ), mapMixAt( vMapUv ) )'));
   };
 
   const vessel = new THREE.Mesh(geo, mat);
@@ -332,17 +357,18 @@ export function start({ series, screens, onBg }) {
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   addEventListener('pointermove', e => { mouse.tx = e.clientX / innerWidth - 0.5; mouse.ty = e.clientY / innerHeight - 0.5; }, { passive: true });
 
-  function morph(a, b, t) {
-    if (a === lastA && b === lastB && Math.abs(t - lastT) < 1e-4) return;
-    const A = targets[a], B = targets[b], it = 1 - t;
-    for (let i = 0; i < pos.length; i++) { pos[i] = A.pos[i] * it + B.pos[i] * t; nor[i] = A.nor[i] * it + B.nor[i] * t; }
-    geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true;
-    if (a !== lastA || b !== lastB) { mat.map = maps[a].map; mat.bumpMap = maps[a].bump; uni.mapB.value = maps[b].map; uni.bumpB.value = maps[b].bump; }
+  function morph(a, b, t, matT = t) {
+    if (!(a === lastA && b === lastB && Math.abs(t - lastT) < 1e-4)) {
+      const A = targets[a], B = targets[b], it = 1 - t;
+      for (let i = 0; i < pos.length; i++) { pos[i] = A.pos[i] * it + B.pos[i] * t; nor[i] = A.nor[i] * it + B.nor[i] * t; }
+      geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true;
+      if (a !== lastA || b !== lastB) { mat.map = maps[a].map; mat.bumpMap = maps[a].bump; uni.mapB.value = maps[b].map; uni.bumpB.value = maps[b].bump; }
+      lastA = a; lastB = b; lastT = t;
+    }
     uni.uMix.value = t;
-    const ma = SERIES[a].mat, mb = SERIES[b].mat, L = (k) => ma[k] * it + mb[k] * t;
+    const ma = MATS[a], mb = MATS[b], L = (k) => ma[k] * (1 - matT) + mb[k] * matT;
     mat.roughness = L('roughness'); mat.clearcoat = L('clearcoat'); mat.sheen = L('sheen');
     mat.transmission = L('transmission'); mat.iridescence = L('iridescence'); mat.bumpScale = L('bumpScale') * (MOBILE ? 0.6 : 1);
-    lastA = a; lastB = b; lastT = t;
   }
 
   // Scroll model: hold each vessel while its screen is centred, morph in the gap between screens.
@@ -375,6 +401,10 @@ export function start({ series, screens, onBg }) {
     const cx = A.left + A.width / 2 + ((B.left + B.width / 2) - (A.left + A.width / 2)) * pt;
     const cy = A.top + A.height / 2 + ((B.top + B.height / 2) - (A.top + A.height / 2)) * pt;
     const bh = A.height + (B.height - A.height) * pt;
+    const bw = A.width + (B.width - A.width) * pt;
+    placeAt(cx, cy, bw, bh, i, i + 1, t);
+  }
+  function placeAt(cx, cy, bw, bh, i, j, t) {
     // ray from the camera through the box centre, vessel placed at a fixed depth along it
     tmp.set((cx / innerWidth) * 2 - 1, -(cy / innerHeight) * 2 + 1, 0.5).unproject(camera);
     dir.copy(tmp).sub(camera.position).normalize();
@@ -382,13 +412,12 @@ export function start({ series, screens, onBg }) {
     stage.position.copy(camera.position).addScaledVector(dir, D);
     const worldPerPx = 2 * D * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / innerHeight;
     // fit the slot's height (tall forms) and its width (wide bowls / stones)
-    const bw = A.width + (B.width - A.width) * pt;
-    const R = MAX_R[i] * (1 - t) + MAX_R[i + 1] * t;
+    const R = MAX_R[i] * (1 - t) + MAX_R[j] * t;
     const scale = Math.min((bh * 0.94 * worldPerPx) / MAX_H, (bw * 0.9 * worldPerPx) / (2 * R));
     stage.scale.setScalar(scale);
-    const hNow = SERIES[i].shape.H * (1 - t) + SERIES[i + 1].shape.H * t;
+    const hNow = SHAPES[i].H * (1 - t) + SHAPES[j].H * t;
     spin.position.y = 0; stage.position.y -= (hNow / 2) * scale;   // centre the vessel on the box
-    const rA = SERIES[i].shape.r(0.5), rB = SERIES[i + 1].shape.r(0.5);
+    const rA = SHAPES[i].r(0.5), rB = SHAPES[j].r(0.5);
     const rr = Math.max(0.35, (rA * (1 - t) + rB * t)) * 2.6;
     shadow.scale.set(rr, rr, 1);
     // projected screen box of the vessel (for layout checks; exposed on window.__series3d)
@@ -417,17 +446,34 @@ export function start({ series, screens, onBg }) {
   function tick(now) {
     raf = 0; if (!running) return;
     now = performance.now(); const frameMs = now - last; const dt = Math.min(0.05, frameMs / 1000); last = now;
-    const s = frameState();
-    // page background + text tone follow the same progress as the vessel
-    const bg = s.headT < 1 ? pageBg.clone().lerp(cols[0], s.headT) : cols[s.i].clone().lerp(cols[s.i + 1], s.t);
-    onBg(bg);
-    const op = s.opacity * (MOBILE ? smooth(0, 0.32, Math.abs(s.t - 0.5)) : 1);
+    let op, spinSpeed = 0.18;
+    const pr = practice && practice.getBoundingClientRect();
+    if (pr && pr.top < innerHeight && pr.bottom > 0) {
+      // ---- studio practice: throw (lump → tulip), incise (lines climb), glaze (colour climbs)
+      const vh = innerHeight, p = Math.min(1, Math.max(0, -pr.top / Math.max(1, pr.height - vh)));
+      const thrown = smooth(0.03, 0.3, p), incise = smooth(0.36, 0.62, p), glaze = smooth(0.68, 0.95, p);
+      const slot = practice.querySelector('.practice-slot').getBoundingClientRect();
+      op = Math.min(1, Math.max(0, (Math.min(slot.bottom, vh) - Math.max(slot.top, 0)) / slot.height * 1.6));
+      uni.uPractice.value = 1; uni.uIncise.value = incise; uni.uGlaze.value = glaze;
+      morph(CLAY, TANAMI, thrown, glaze);
+      mat.bumpScale = (MATS[CLAY].bumpScale + (MATS[TANAMI].bumpScale - MATS[CLAY].bumpScale) * incise) * (MOBILE ? 0.6 : 1);  // lines read as carved as soon as they're cut
+      if (op > 0.001) placeAt(slot.left + slot.width / 2, slot.top + slot.height / 2, slot.width, slot.height, CLAY, TANAMI, thrown);
+      spinSpeed = 0.18 + 3.2 * (1 - smooth(0.24, 0.34, p));          // the wheel spins while throwing
+      onPractice(p);
+    } else {
+      // ---- series: hold each vessel on its screen, morph between screens
+      const s = frameState();
+      // page background + text tone follow the same progress as the vessel
+      const bg = s.headT < 1 ? pageBg.clone().lerp(cols[0], s.headT) : cols[s.i].clone().lerp(cols[s.i + 1], s.t);
+      onBg(bg);
+      op = s.opacity * (MOBILE ? smooth(0, 0.32, Math.abs(s.t - 0.5)) : 1);
+      uni.uPractice.value = 0;
+      if (op > 0.001) { morph(s.i, s.i + 1, s.t); place(s); }
+    }
     canvasEl.style.opacity = op.toFixed(3);
     if (op > 0.001) {
-      morph(s.i, s.i + 1, s.t);
-      place(s);
       mouse.x += (mouse.tx - mouse.x) * 0.06; mouse.y += (mouse.ty - mouse.y) * 0.06;
-      spin.rotation.y += dt * 0.18;                                   // idle spin
+      spin.rotation.y += dt * spinSpeed;                              // idle spin (fast on the wheel)
       spin.rotation.y = spin.rotation.y % (Math.PI * 2);
       vessel.rotation.y = scrollY * 0.0022;                           // rotation tied to scroll
       stage.rotation.x = mouse.y * 0.12; stage.rotation.z = -mouse.x * 0.08;  // small mouse parallax
@@ -445,11 +491,13 @@ export function start({ series, screens, onBg }) {
     if (on) { last = performance.now(); raf = raf || requestAnimationFrame(tick); }
     else { if (raf) { cancelAnimationFrame(raf); raf = 0; } canvasEl.style.opacity = '0'; }
   }
-  // only render while #series is near the viewport, and never in a hidden tab
-  new IntersectionObserver(es => { visible = es[0].isIntersecting; setRunning(visible); }, { rootMargin: '20% 0px' }).observe(series);
+  // only render while #series or the practice scene is near the viewport, and never in a hidden tab
+  const zones = [series, practice].filter(Boolean), near = new Map();
+  const io = new IntersectionObserver(es => { es.forEach(e => near.set(e.target, e.isIntersecting)); visible = [...near.values()].some(Boolean); setRunning(visible); }, { rootMargin: '20% 0px' });
+  zones.forEach(z => io.observe(z));
   document.addEventListener('visibilitychange', () => setRunning(visible));
   // first frame right away so a reload mid-section is correct
-  visible = series.getBoundingClientRect().top < innerHeight * 1.2 && series.getBoundingClientRect().bottom > -innerHeight * 0.2;
+  visible = zones.some(z => { const r = z.getBoundingClientRect(); return r.top < innerHeight * 1.2 && r.bottom > -innerHeight * 0.2; });
   setRunning(visible);
   return { renderer, canvas: canvasEl };
 }
