@@ -35,15 +35,50 @@ function fallback(){target=0;cur=-1;draw();caps.forEach((c,i)=>{c.style.opacity=
  document.querySelectorAll('.screen').forEach(s=>s.style.background=s.dataset.bg)}
 document.documentElement.classList.remove('no-js');
 
-function init(){
- ScrollTrigger.create({trigger:'.hero',start:'top top',end:'bottom bottom',scrub:true,onUpdate:s=>{target=s.progress*(COUNT-1);captions(s.progress)}});
- // Series: the section background eases between each series' wash; text flips to ink on light washes.
+// ---- in-page links scroll smoothly (honours scroll-margin-top and reduced motion)
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey)return;
+ const el=document.querySelector(a.getAttribute('href'));if(!el)return;
+ e.preventDefault();el.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});history.pushState(null,'',a.getAttribute('href'));
+});
+
+// ---- series: photo fallback (GSAP colour wash + piece parallax)
+let washOn=false;
+function seriesWash(){
+ if(washOn||!hasGsap||reduced)return;washOn=true;
  const series=document.getElementById('series'),wash=(bg,light)=>gsap.to(series,{backgroundColor:bg,color:light?'#161412':'#fff',duration:.8,ease:'power2.inOut',overwrite:true});
+ const sts=[];
  document.querySelectorAll('.screen').forEach(s=>{
-  ScrollTrigger.create({trigger:s,start:'top 85%',end:'bottom 85%',onToggle:t=>t.isActive&&wash(s.dataset.bg,s.classList.contains('light'))});
+  const go=()=>wash(s.dataset.bg,s.classList.contains('light'));
+  sts.push([ScrollTrigger.create({trigger:s,start:'top 85%',end:'bottom 85%',onToggle:t=>t.isActive&&go()}),go]);
   gsap.fromTo(s.querySelector('.piece'),{scale:.92,y:48},{scale:1,y:-24,ease:'none',scrollTrigger:{trigger:s,start:'top bottom',end:'bottom top',scrub:true}});
  });
- ScrollTrigger.create({trigger:'.series-head',start:'top 85%',end:'bottom 85%',onToggle:t=>t.isActive&&wash('#f4f1ec',true)});
+ const head=()=>wash('#f4f1ec',true);
+ sts.push([ScrollTrigger.create({trigger:'.series-head',start:'top 85%',end:'bottom 85%',onToggle:t=>t.isActive&&head()}),head]);
+ ScrollTrigger.refresh();
+ // created mid-page (e.g. after the 3D module failed): apply the wash for where we already are
+ sts.forEach(([st,go])=>st.isActive&&go());
+}
+
+// ---- series: scroll-driven 3D vessel (needs WebGL, ES module import maps, and motion allowed)
+const can3D=!reduced&&!!window.HTMLScriptElement&&HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap')&&(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})();
+if(can3D){
+ document.documentElement.classList.add('three-on');
+ const seriesEl=document.getElementById('series');
+ const go=()=>import('./series3d.js').then(m=>{
+   m.start({series:seriesEl,screens:[...seriesEl.querySelectorAll('.screen')],onBg:c=>{const hex='#'+c.getHexString();seriesEl.style.backgroundColor=hex;seriesEl.style.color=contrast(hex,'#ffffff')>=4.5?'#fff':'#161412'}});
+ }).catch(err=>{ // CDN blocked or WebGL failed: back to the photos
+   console.warn('3D series unavailable, using photos',err);document.documentElement.classList.remove('three-on');document.querySelector('.series-gl')?.remove();if(started)seriesWash();
+ });
+ // lazy: fetch three.js only when #series is about a screen away, so the hero loads first
+ const lazy=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){lazy.disconnect();go()}},{rootMargin:'120% 0px'});
+ lazy.observe(seriesEl);
+}
+
+function init(){
+ ScrollTrigger.create({trigger:'.hero',start:'top top',end:'bottom bottom',scrub:true,onUpdate:s=>{target=s.progress*(COUNT-1);captions(s.progress)}});
+ // With the 3D vessel, series3d.js drives the background; otherwise the photo pieces get the GSAP wash.
+ if(!document.documentElement.classList.contains('three-on'))seriesWash();
  // Counters run once, the first time they come into view.
  document.querySelectorAll('[data-n]').forEach(el=>{const v={n:0};el.textContent='0';
   gsap.to(v,{n:+el.dataset.n,duration:1.6,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 85%',once:true},onUpdate:()=>el.textContent=Math.round(v.n)})});

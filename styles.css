@@ -9,7 +9,7 @@
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:var(--nav-h)}
+/* no CSS scroll-behavior:smooth: it breaks ScrollTrigger.refresh() measurements; anchors scroll smoothly via main.js */
 body{background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--sans);overflow-x:hidden}
 h1,h2,h3,.brand,b,.wordmark,.menu nav a{font-family:var(--sans);font-stretch:125%;font-weight:800;line-height:.98;letter-spacing:-.02em}
 a{color:inherit}
@@ -102,6 +102,12 @@ body.menu-open .nav{background:transparent;color:#fff;border-color:transparent;-
 .piece{aspect-ratio:3/2;width:100%;max-height:70vh;background:rgba(255,255,255,.14);border-radius:8px;box-shadow:0 40px 80px -30px rgba(0,0,0,.4);will-change:transform}
 .screen.light .piece{background:rgba(22,20,18,.08)}
 
+/* 3D vessel mode (html.three-on): the canvas draws the vessel into each .piece slot */
+.series-gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;opacity:0}
+.three-on .piece,.three-on .screen.light .piece{aspect-ratio:auto;height:64vh;max-height:none;background:none;box-shadow:none;border-radius:0;will-change:auto}
+.three-on .piece img{visibility:hidden}
+.three-on .series .screen{color:inherit}
+
 /* ---------- retrospective ---------- */
 .retro{display:grid;grid-template-columns:1fr 1fr;gap:var(--pad-x);align-items:center}
 .retro .portrait{aspect-ratio:4/5}
@@ -181,6 +187,8 @@ footer p{padding:0 var(--pad-x) var(--s3);font-size:13px;opacity:.6}
   .intro-row{gap:var(--s4)}
   .screen{min-height:auto;gap:var(--s4);padding:var(--s7) var(--pad-x)}
   .screen .txt{order:-1}.screen.flip .piece{order:0}
+  .three-on .screen .txt{order:0}.three-on .screen .piece{order:-1;height:44vh}
+  .three-on .screen{min-height:100vh;align-content:center}
   .screen h2{font-size:clamp(40px,12vw,64px)}
   .retro,.two,.book,.contact{gap:var(--s5)}
   .nums{gap:var(--s5)}
@@ -191,7 +199,7 @@ footer p{padding:0 var(--pad-x) var(--s3);font-size:13px;opacity:.6}
   .cap{bottom:12vh}
 }
 @media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
+
   *,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important}
   .media img{transform:none}
 }

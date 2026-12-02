@@ -10,6 +10,12 @@ Run: `python3 -m http.server` then open http://localhost:8000
 - Photos come from alexshanley.com/pippin-drysdale (embedded in that page). Series colours and swatches were sampled from them.
 - Work titles are still `[Work title]` on the source page too: fill in when known.
 
+## 3D series vessel (`series3d.js`)
+- One fixed WebGL canvas draws a porcelain vessel into each series' `.piece` slot. It morphs between five lathe profiles as you scroll (positions and normals precomputed per series and blended), with procedural 2048×1024 canvas textures and bump maps blended in the shader, and the `#series` background lerping through the series colours in step.
+- three.js r170 comes from jsDelivr via the import map in `index.html`, fetched only when `#series` is about a screen away.
+- Fallbacks: `prefers-reduced-motion`, no WebGL, no import-map support, or a failed CDN load all keep the original photo pieces and the GSAP colour wash.
+- Add `?perf` to the URL to log average frame time to the console every 120 frames.
+
 ## Swap video/frames
 ```
 ffmpeg -i desktop.mp4 -vf "fps=15,scale=1920:-2" -c:v libwebp -quality 75 frames/desktop/f_%04d.webp
