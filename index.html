@@ -1,90 +1,116 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en" class="no-js"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pippin Drysdale — Porcelain Artist, Fremantle</title>
 <meta name="description" content="Porcelain drawn from the Australian landscape. The studio of Pippin Drysdale, Fremantle, Western Australia.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..800;1,62..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head><body>
-<nav class="nav"><a href="#top" class="brand">Pippin Drysdale</a>
-<div class="links"><a href="#series">Series</a><a href="#retrospective">Retrospective</a><a href="#works">Works</a><a href="#studio">Studio</a><a href="#contact">Contact</a></div>
-<a href="#contact" class="btn">Enquire</a></nav>
+<!-- Nav tone follows the section under it: data-nav="light" | "dark" (+ optional data-tint colour). -->
+<header class="nav" data-mode="hero">
+<a href="#top" class="brand">Pippin Drysdale</a>
+<nav class="links" aria-label="Primary"><a href="#series">Series</a><a href="#retrospective">Retrospective</a><a href="#works">Works</a><a href="#studio">Studio</a><a href="#contact">Contact</a></nav>
+<a href="#contact" class="btn nav-cta">Enquire</a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-label">Menu</span><span class="menu-icon" aria-hidden="true"></span></button>
+</header>
+<div id="menu" class="menu" hidden>
+<nav aria-label="Menu"><a href="#series">Series</a><a href="#retrospective">Retrospective</a><a href="#works">Works</a><a href="#studio">Studio</a><a href="#contact">Contact</a></nav>
+<a href="#contact" class="btn">Enquire</a>
+</div>
 
 <div id="loader"><span id="loadpct">0%</span></div>
 
+<main>
 <!-- Hero: scroll-scrubbed video. Each caption shows between data-in and data-out (scroll progress 0–1). -->
-<section id="top" class="hero"><div class="sticky">
+<section id="top" class="hero" data-nav="hero"><div class="sticky">
 <canvas id="seq"></canvas><div class="shade"></div>
 <div class="cap" data-in="0" data-out=".3" data-out-m=".42"><h1>Thrown in<br>porcelain.</h1><p>Fremantle, Western Australia · four decades at the wheel</p></div>
 <div class="cap" data-in=".42" data-out=".66" data-in-m=".58" data-out-m=".76"><h2>Fired in<br>Fremantle.</h2><p>Colour built in thin layers over many firings</p></div>
 <div class="cap" data-in=".74" data-out="1.01" data-in-m=".82"><h2>One of one.<br>Drawn from the land.</h2><p>Scroll to enter the studio</p></div>
 </div></section>
 
-<section class="intro" data-nav="dark">
+<section class="intro section" data-nav="light">
 <p class="eyebrow">The Studio · Fremantle</p>
-<h2>Porcelain drawn from the Australian landscape.</h2>
-<div class="intro-row"><div class="ph wide" data-img="images/hero-group.jpg" role="img" aria-label="Group of white incised vessels, a large bowl glowing orange inside, and matte red and black stones"></div>
-<p>For more than four decades, Pippin Drysdale has worked in porcelain from her studio in Fremantle. Each vessel and stone holds a long view of the land: the line of a ridge, the colour of a season, the distance of the desert seen from the air.</p></div>
+<h2 class="display">Porcelain drawn from the Australian landscape.</h2>
+<div class="intro-row">
+<figure class="media"><img src="images/hero-group.jpg" width="1500" height="999" loading="lazy" decoding="async" alt="Group of white incised vessels, a large bowl glowing orange inside, and matte red and black stones"></figure>
+<p class="body-lg">For more than four decades, Pippin Drysdale has worked in porcelain from her studio in Fremantle. Each vessel and stone holds a long view of the land: the line of a ridge, the colour of a season, the distance of the desert seen from the air.</p>
+</div>
 </section>
 
 <section id="series" class="series">
-<header class="series-head" data-nav="dark"><p class="eyebrow">Selected series</p><h2>Each series tells<br>a story of landscape.</h2></header>
-<article class="screen" data-bg="#b5473c"><div class="piece" data-img="images/breakaway.jpg" role="img" aria-label="Banded porcelain forms in red, orange, white and charcoal"></div><div class="txt"><p class="num">01 / 05</p><h2>Breakaway</h2><p>Layered bands of red, ochre and charcoal, like cut escarpments.</p><a href="#contact">Enquire about this series →</a></div></article>
-<article class="screen flip" data-bg="#8e1620"><div class="piece" data-img="images/tanami-traces.jpg" role="img" aria-label="Group of red porcelain vessels and stones with fine incised lines"></div><div class="txt"><p class="num">02 / 05</p><h2>Tanami Traces</h2><p>Fine lines tracing desert country, as if seen from the air.</p><a href="#contact">Enquire about this series →</a></div></article>
-<article class="screen" data-bg="#3e8a7c"><div class="piece" data-img="images/kimberley.jpg" role="img" aria-label="Teal, citrus and yellow porcelain vessels and stones"></div><div class="txt"><p class="num">03 / 05</p><h2>Kimberley</h2><p>Colour drawn from the wet and dry seasons of the north.</p><a href="#contact">Enquire about this series →</a></div></article>
-<article class="screen flip light" data-bg="#e3c08f" data-nav="dark"><div class="piece" data-img="images/pakistan.jpg" role="img" aria-label="Pastel yellow, peach and pink porcelain stones"></div><div class="txt"><p class="num">04 / 05</p><h2>Pakistan</h2><p>Soft, dusted tones recalling distant mountain light.</p><a href="#contact">Enquire about this series →</a></div></article>
-<article class="screen" data-bg="#5e4258"><div class="piece" data-img="images/lustre.jpg" role="img" aria-label="Charcoal, rainbow and violet porcelain vessels with two matte stones"></div><div class="txt"><p class="num">05 / 05</p><h2>Lustre</h2><p>Surfaces that shift and glow as the light moves.</p><a href="#contact">Enquire about this series →</a></div></article>
+<header class="series-head" data-nav="light"><p class="eyebrow">Selected series</p><h2 class="display">Each series tells<br>a story of landscape.</h2></header>
+<article class="screen" data-bg="#b5473c" data-nav="dark" data-tint="#b5473c">
+<figure class="piece media"><img src="images/breakaway-wide.jpg" width="1500" height="1000" loading="lazy" decoding="async" alt="Banded porcelain forms in red, orange, white and charcoal"></figure>
+<div class="txt"><p class="num">01 / 05</p><h2>Breakaway</h2><p>Layered bands of red, ochre and charcoal, like cut escarpments.</p><a class="arrow" href="#contact">Enquire about this series</a></div></article>
+<article class="screen flip" data-bg="#8e1620" data-nav="dark" data-tint="#8e1620">
+<figure class="piece media"><img src="images/tanami-traces.jpg" width="640" height="441" loading="lazy" decoding="async" alt="Group of red porcelain vessels and stones with fine incised lines"></figure>
+<div class="txt"><p class="num">02 / 05</p><h2>Tanami Traces</h2><p>Fine lines tracing desert country, as if seen from the air.</p><a class="arrow" href="#contact">Enquire about this series</a></div></article>
+<article class="screen" data-bg="#33766a" data-nav="dark" data-tint="#33766a">
+<figure class="piece media"><img src="images/kimberley.jpg" width="640" height="426" loading="lazy" decoding="async" alt="Teal, citrus and yellow porcelain vessels and stones"></figure>
+<div class="txt"><p class="num">03 / 05</p><h2>Kimberley</h2><p>Colour drawn from the wet and dry seasons of the north.</p><a class="arrow" href="#contact">Enquire about this series</a></div></article>
+<article class="screen flip light" data-bg="#e3c08f" data-nav="light" data-tint="#e3c08f">
+<figure class="piece media"><img src="images/pakistan.jpg" width="640" height="426" loading="lazy" decoding="async" alt="Pastel yellow, peach and pink porcelain stones"></figure>
+<div class="txt"><p class="num">04 / 05</p><h2>Pakistan</h2><p>Soft, dusted tones recalling distant mountain light.</p><a class="arrow" href="#contact">Enquire about this series</a></div></article>
+<article class="screen" data-bg="#5e4258" data-nav="dark" data-tint="#5e4258">
+<figure class="piece media"><img src="images/lustre.jpg" width="640" height="431" loading="lazy" decoding="async" alt="Charcoal, rainbow and violet porcelain vessels with two matte stones"></figure>
+<div class="txt"><p class="num">05 / 05</p><h2>Lustre</h2><p>Surfaces that shift and glow as the light moves.</p><a class="arrow" href="#contact">Enquire about this series</a></div></article>
 </section>
 
-<section id="retrospective" class="retro" data-nav="dark">
-<div class="ph portrait" data-img="images/retrospective.jpg" role="img" aria-label="A single red incised porcelain vessel beside two red and grey stones"></div>
-<div><p class="eyebrow">Retrospective · Art Gallery of Western Australia</p><h2>Infinite Terrain</h2>
-<p class="lede">Four decades of porcelain, read as one long view of the land.</p>
-<p>The Art Gallery of Western Australia gathered the arc of Pippin Drysdale’s practice in a major retrospective. Vessels and stones were arranged as installations, so that each group could be seen as she sees the country it comes from: in layers, at a distance, changing with the season.</p>
+<section id="retrospective" class="retro section" data-nav="light">
+<figure class="media portrait"><img src="images/retrospective.jpg" width="1176" height="1500" loading="lazy" decoding="async" alt="A single red incised porcelain vessel beside two red and grey stones"></figure>
+<div><p class="eyebrow">Retrospective · Art Gallery of Western Australia</p><h2 class="display">Infinite Terrain</h2>
+<p class="body-lg">Four decades of porcelain, read as one long view of the land.</p>
+<p class="muted">The Art Gallery of Western Australia gathered the arc of Pippin Drysdale’s practice in a major retrospective. Vessels and stones were arranged as installations, so that each group could be seen as she sees the country it comes from: in layers, at a distance, changing with the season.</p>
 <div class="nums"><div><b data-n="265">265</b><span>Artworks</span></div><div><b data-n="443">443</b><span>Porcelain pieces</span></div></div>
 <p class="eyebrow">Dec 2025 – Apr 2026</p></div>
 </section>
 
-<section id="works" class="works" data-nav="dark"><p class="eyebrow">Acquire</p><h2>Works available</h2>
-<p class="sub">Each piece is made once, and found its own way. A small number of works are offered directly from the studio, with others held by her galleries in Sydney, Perth and London. Enquire about a piece and we will share details, provenance and viewing by appointment in Fremantle.</p>
+<section id="works" class="works section" data-nav="light"><p class="eyebrow">Acquire</p><h2 class="display">Works available</h2>
+<p class="muted sub">Each piece is made once, and found its own way. A small number of works are offered directly from the studio, with others held by her galleries in Sydney, Perth and London. Enquire about a piece and we will share details, provenance and viewing by appointment in Fremantle.</p>
 <div class="cards">
-<div class="card"><div class="ph" data-img="images/work-1.jpg" role="img" aria-label="Tall vessel graded from green to red to violet, with an olive stone"></div><h3>[Work title]</h3><p>Vessel and stone · Porcelain</p><a class="btn dark" href="#contact">Enquire</a></div>
-<div class="card"><div class="ph" data-img="images/work-2.jpg" role="img" aria-label="Two black vessels with white incised lines, with black and red stones"></div><h3>[Work title]</h3><p>Group of four · Porcelain</p><a class="btn dark" href="#contact">Enquire</a></div>
-<div class="card"><div class="ph" data-img="images/work-3.jpg" role="img" aria-label="Striped porcelain forms in red, orange and charcoal"></div><h3>[Work title]</h3><p>Stones · Porcelain</p><a class="btn dark" href="#contact">Enquire</a></div>
-<div class="card"><div class="ph" data-img="images/work-4.jpg" role="img" aria-label="Charcoal and rainbow incised vessels with violet stones"></div><h3>[Work title]</h3><p>Vessel · Porcelain</p><a class="btn dark" href="#contact">Enquire</a></div>
+<a class="card" href="#contact"><figure class="media"><img src="images/work-1.jpg" width="426" height="640" loading="lazy" decoding="async" alt="Tall vessel graded from green to red to violet, with an olive stone"></figure><h3>[Work title]</h3><p class="meta">Vessel and stone · Porcelain</p><span class="arrow">Enquire</span></a>
+<a class="card" href="#contact"><figure class="media"><img src="images/work-2.jpg" width="640" height="471" loading="lazy" decoding="async" alt="Two black vessels with white incised lines, with black and red stones"></figure><h3>[Work title]</h3><p class="meta">Group of four · Porcelain</p><span class="arrow">Enquire</span></a>
+<a class="card" href="#contact"><figure class="media"><img src="images/work-3.jpg" width="640" height="427" loading="lazy" decoding="async" alt="Striped porcelain forms in red, orange and charcoal"></figure><h3>[Work title]</h3><p class="meta">Stones · Porcelain</p><span class="arrow">Enquire</span></a>
+<a class="card" href="#contact"><figure class="media"><img src="images/work-4.jpg" width="640" height="431" loading="lazy" decoding="async" alt="Charcoal and rainbow incised vessels with violet stones"></figure><h3>[Work title]</h3><p class="meta">Vessel · Porcelain</p><span class="arrow">Enquire</span></a>
 </div></section>
 
-<section class="book">
-<div class="ph" data-img="images/book.jpg" role="img" aria-label="Red incised porcelain vessels and stones"></div>
-<div><p class="eyebrow">In Print · 250 pages</p><h2>Infinite Terrain, the book</h2>
+<section class="book section" data-nav="dark" data-tint="#8e1620">
+<figure class="media"><img src="images/book.jpg" width="1500" height="1034" loading="lazy" decoding="async" alt="Red incised porcelain vessels and stones"></figure>
+<div><p class="eyebrow">In Print · 250 pages</p><h2 class="display">Infinite Terrain, the book</h2>
 <p>Published with the retrospective, the book follows the work from the studio to the gallery wall, with essays by Grace Cochrane AO, Alun Graves of the Victoria and Albert Museum, and curator Isobel Wise.</p>
 <a class="btn" href="#contact">Order the book</a></div>
 </section>
 
-<section id="studio" class="studio" data-nav="dark">
-<div class="two"><div><p class="eyebrow">Studio practice</p><h2>Colour in layers,<br>line by hand.</h2></div>
-<div class="ph tall" data-img="images/studio-detail.jpg" role="img" aria-label="Close-up of black incised lines on white porcelain, with matte red and black stones"></div></div>
+<section id="studio" class="studio section" data-nav="light">
+<div class="two"><div><p class="eyebrow">Studio practice</p><h2 class="display">Colour in layers,<br>line by hand.</h2></div>
+<figure class="media tall"><img src="images/studio-detail.jpg" width="1093" height="1500" loading="lazy" decoding="async" alt="Close-up of black incised lines on white porcelain, with matte red and black stones"></figure></div>
 <ol class="process">
 <li><b>01</b><h3>Throw</h3><p>Each form is thrown in fine porcelain, the walls drawn thin and even so they can carry colour and light.</p></li>
 <li><b>02</b><h3>Incise</h3><p>Hundreds of fine lines are cut by hand through the glaze, revealing the pale body beneath like contours on a map.</p></li>
 <li><b>03</b><h3>Glaze</h3><p>Colour is built in thin layers over many firings, each one deepening the field until the surface reads as land.</p></li>
 </ol>
-<div class="swatches" id="swatches" aria-label="Glaze colours sampled from the work"></div>
+<div class="palette"><p class="eyebrow">Glaze palette</p><div class="swatches" id="swatches"></div></div>
 </section>
 
-<section class="lists" data-nav="dark">
+<section class="lists section" data-nav="light">
 <div><h3>Held in collections</h3><ul><li>Victoria and Albert Museum</li><li>Chatsworth House</li><li>Curtin University</li></ul></div>
 <div><h3>Honours</h3><ul><li>WA State Living Treasure</li><li>Master of Australian Craft</li><li>Honorary Doctorate, Curtin University, 2020</li></ul></div>
 <div><h3>Represented by</h3><ul><li>Sabbia Gallery <span>Sydney</span></li><li>Linton &amp; Kay <span>Perth</span></li><li>Adrian Sassoon <span>London</span></li></ul></div>
 </section>
 
-<section id="contact" class="contact">
-<div><h2>Studio news and new work, a few times a year.</h2><form id="nl"><input type="email" required placeholder="Email address" aria-label="Email address"><button class="btn">Subscribe</button><p id="nlmsg" role="status"></p></form></div>
-<div class="addr"><h3>Studio</h3><p>22 Tuckfield St<br>Fremantle WA 6160<br>Visits by appointment</p>
-<h3>Follow</h3><p><a href="https://www.instagram.com/drysdalepippin/">Instagram @drysdalepippin</a></p></div>
+<section id="contact" class="contact section" data-nav="dark" data-tint="#161412">
+<div><p class="eyebrow">Newsletter</p><h2 class="display">Studio news and new work, a few times a year.</h2>
+<form id="nl"><input type="email" required placeholder="Email address" aria-label="Email address"><button class="btn">Subscribe</button><p id="nlmsg" role="status"></p></form></div>
+<dl class="addr">
+<div><dt>Studio</dt><dd>22 Tuckfield St<br>Fremantle WA 6160<br><span class="muted">Visits by appointment</span><br><a class="arrow" href="https://www.google.com/maps/search/?api=1&amp;query=22+Tuckfield+St+Fremantle+WA+6160" target="_blank" rel="noopener">View on map</a></dd></div>
+<div><dt>Instagram</dt><dd><a href="https://www.instagram.com/drysdalepippin/" target="_blank" rel="noopener">@drysdalepippin</a></dd></div>
+<div><dt>Galleries</dt><dd>Sabbia Gallery, Sydney<br>Linton &amp; Kay, Perth<br>Adrian Sassoon, London</dd></div>
+</dl>
 </section>
-<footer><div class="wordmark" aria-hidden="true">Drysdale</div><p>© 2026 Pippin Drysdale</p></footer>
+</main>
+<footer data-nav="dark" data-tint="#161412"><p>© 2026 Pippin Drysdale</p><div class="wordmark" aria-hidden="true">Drysdale</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
