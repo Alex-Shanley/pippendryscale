@@ -109,7 +109,7 @@ body.menu-open .nav{background:transparent;color:#fff;border-color:transparent;-
 .three-on .series .screen{color:inherit}
 
 /* ---------- retrospective ---------- */
-.retro{display:grid;grid-template-columns:1fr 1fr;gap:var(--pad-x);align-items:center}
+.retro-stage{display:grid;grid-template-columns:1fr 1fr;gap:var(--pad-x);align-items:center}
 .retro .portrait{aspect-ratio:4/5}
 .retro .display{margin-bottom:var(--s3)}
 .retro .body-lg{margin-bottom:var(--s2)}
@@ -117,6 +117,16 @@ body.menu-open .nav{background:transparent;color:#fff;border-color:transparent;-
 .nums{display:flex;gap:var(--s7);margin:var(--s5) 0 var(--s3)}
 .nums b{display:block;font-size:clamp(64px,9vw,140px);font-variant-numeric:tabular-nums}
 .nums span{font-size:14px;opacity:.6}
+
+/* retrospective scene (html.retro-pin): stage pins, portrait grows from its frame to full screen */
+.retro-pin .retro{display:block;height:280vh;padding:0;position:relative}
+.retro-pin .retro-stage{display:block;position:sticky;top:0;height:100vh;overflow:hidden}
+.retro-pin .retro .portrait{position:absolute;z-index:0;aspect-ratio:auto;margin:0}
+.retro-pin .retro-stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--shade,0);
+  background:linear-gradient(90deg,rgba(15,12,11,.1) 0%,rgba(15,12,11,.35) 40%,rgba(15,12,11,.8) 100%)}
+.retro-pin .retro-copy{position:absolute;z-index:2;right:var(--pad-x);top:50%;transform:translateY(-50%);width:calc((100vw - 3 * var(--pad-x)) / 2);color:var(--copy,#161412)}
+.retro-pin .retro-copy .muted{opacity:.82}
+.retro-pin .nums{gap:var(--s6)}.retro-pin .nums b{font-size:clamp(56px,6.6vw,112px)}
 
 /* ---------- works ---------- */
 .works .display{margin-bottom:var(--s3)}
@@ -146,6 +156,19 @@ body.menu-open .nav{background:transparent;color:#fff;border-color:transparent;-
 .process b{display:block;font-size:14px;margin-bottom:var(--s2)}
 .process h3{font-size:clamp(28px,3.2vw,48px);margin-bottom:var(--s2)}
 .process p{opacity:.7;max-width:34ch}
+.practice-slot,.practice-bar{display:none}
+/* practice scene (html.three-on): pinned for 3 screens; one step at a time beside the vessel slot */
+.three-on .practice{height:320vh;position:relative}
+.three-on .practice-sticky{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:var(--pad-x)}
+.three-on .practice-slot{display:block;height:72vh}
+.three-on .practice-bar{display:block;position:relative;height:2px;background:rgba(22,20,18,.15);margin-bottom:var(--s5)}
+.three-on .practice-bar span{position:absolute;inset:0 auto 0 0;width:calc(var(--p,0) * 100%);background:var(--ink)}
+.three-on .process{display:grid;grid-template-columns:1fr;gap:0}
+.three-on .process li{grid-area:1/1;border-top:0;padding-top:0;opacity:0;transform:translateY(24px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.three-on .process li.active{opacity:1;transform:none}
+.three-on .process b{font-size:12px;font-weight:500;letter-spacing:.14em;opacity:.6;margin-bottom:var(--s3)}
+.three-on .process h3{font-size:clamp(48px,7vw,112px);margin-bottom:var(--s3)}
+.three-on .process p{font-size:clamp(17px,1.5vw,21px);max-width:30ch}
 .palette{margin-top:var(--s8);padding-top:var(--s5);border-top:1px solid rgba(22,20,18,.12)}
 .swatches{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s1)}
 .sw{aspect-ratio:3/4;min-width:0;overflow:hidden;border-radius:4px;display:flex;align-items:flex-end;justify-content:flex-start;padding:var(--s1);font-size:11px;line-height:1.2;color:#fff;overflow-wrap:anywhere}
@@ -183,20 +206,30 @@ footer p{padding:0 var(--pad-x) var(--s3);font-size:13px;opacity:.6}
   :root{--nav-h:64px}
   .links,.nav-cta{display:none}
   .menu-btn{display:inline-flex}
-  .intro-row,.screen,.retro,.two,.contact,.book,.lists{grid-template-columns:1fr}
+  .intro-row,.screen,.retro-stage,.two,.contact,.book,.lists{grid-template-columns:1fr}
   .intro-row{gap:var(--s4)}
   .screen{min-height:auto;gap:var(--s4);padding:var(--s7) var(--pad-x)}
   .screen .txt{order:-1}.screen.flip .piece{order:0}
   .three-on .screen .txt{order:0}.three-on .screen .piece{order:-1;height:44vh}
   .three-on .screen{min-height:100vh;align-content:center}
   .screen h2{font-size:clamp(40px,12vw,64px)}
-  .retro,.two,.book,.contact{gap:var(--s5)}
+  .retro-stage,.two,.book,.contact{gap:var(--s5)}
   .nums{gap:var(--s5)}
   .cards{gap:var(--s2)}
   .process{grid-template-columns:1fr;gap:var(--s4)}
   .swatches{grid-template-columns:repeat(4,minmax(0,1fr))}
   .lists{gap:var(--s5)}
   .cap{bottom:12vh}
+  .three-on .practice-sticky{grid-template-columns:1fr;align-content:center;gap:var(--s4)}
+  .three-on .practice-slot{order:-1;height:42vh}
+  .three-on .practice-bar{margin-bottom:var(--s3)}
+  .three-on .process h3{font-size:clamp(40px,12vw,64px);margin-bottom:var(--s2)}
+  .retro-pin .retro-stage::after{background:linear-gradient(to bottom,rgba(15,12,11,.15) 15%,rgba(15,12,11,.85) 62%)}
+  .retro-pin .retro-copy{left:var(--pad-x);right:var(--pad-x);width:auto;top:auto;bottom:4vh;transform:none}
+  .retro-pin .retro .display{font-size:clamp(32px,9.6vw,44px);margin-bottom:var(--s2)}
+  .retro-pin .retro .body-lg{font-size:17px}
+  .retro-pin .retro .muted{font-size:14px;line-height:1.45}
+  .retro-pin .nums{margin:var(--s3) 0 var(--s2)}.retro-pin .nums b{font-size:52px}
 }
 @media(prefers-reduced-motion:reduce){
 

@@ -15,6 +15,10 @@ Run: `python3 -m http.server` then open http://localhost:8000
 - three.js r170 comes from jsDelivr via the import map in `index.html`, fetched only when `#series` is about a screen away.
 - Fallbacks: `prefers-reduced-motion`, no WebGL, no import-map support, or a failed CDN load all keep the original photo pieces and the GSAP colour wash.
 - Add `?perf` to the URL to log average frame time to the console every 120 frames.
+- The same canvas and vessel also drive the **Studio practice** scene (`.practice`, pinned for three screens): a lump of clay is thrown up into the Tanami form, hairlines are cut from the foot up, then the glaze floods up the wall. The steps text follows the same progress. Without the 3D module it falls back to the three static steps.
+
+## Retrospective scene
+- With motion allowed (`html.retro-pin`), `#retrospective` pins for ~2 screens: the portrait grows from its frame to full screen, the copy turns white as the image covers it, and the counters climb with scroll (never back down). Reduced motion keeps the static two-column layout.
 
 ## Swap video/frames
 ```
