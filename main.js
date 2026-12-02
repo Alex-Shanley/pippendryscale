@@ -1,5 +1,5 @@
 // Frame count per set. After exporting the Higgsfield video, set this to the number of files in frames/desktop.
-const COUNT=96, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COUNT=151, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BASE=''; // WordPress: set to the uploads URL, e.g. '/wp-content/uploads/pippin/'
 const set=innerWidth<768?'mobile':'desktop';
 const src=i=>`${BASE}frames/${set}/f_${String(i+1).padStart(4,'0')}.webp`;
@@ -15,9 +15,9 @@ function draw(){const i=Math.round(target),im=imgs[i];if(!im||!im.complete||!im.
 (function loop(){draw();requestAnimationFrame(loop)})();
 addEventListener('resize',fit);fit();
 
-// ---- captions: each .cap fades in after data-in and out before data-out
+// ---- captions: each .cap fades in after data-in and out before data-out (data-in-m / data-out-m override on the mobile video, whose beats land later)
 const caps=[...document.querySelectorAll('.cap')];
-function captions(p){caps.forEach(c=>{const a=+c.dataset.in,b=+c.dataset.out,f=.07;
+function captions(p){caps.forEach(c=>{const m=set==='mobile',a=+((m&&c.dataset.inM)||c.dataset.in),b=+((m&&c.dataset.outM)||c.dataset.out),f=.07;
  const o=Math.max(0,Math.min(1,(p-a)/f+(a===0?1:0),(b-p)/f));
  c.style.opacity=o;c.style.transform=`translateY(${(1-o)*(p<a+f?40:-40)}px)`})}
 captions(0);

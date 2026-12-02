@@ -7,8 +7,8 @@ Captions on the site are timed to these beats (see `data-in` / `data-out` in ind
 | Scroll | Beat in video | Site caption |
 |---|---|---|
 | 0–30% | Hands throwing white porcelain on the wheel | Thrown in porcelain. |
-| 30–65% | Incising lines, then glowing in the kiln | Fired in Fremantle. |
-| 65–100% | Finished red incised vessel with two stones | One of one. Drawn from the land. |
+| 42–66% | Incising lines, then glowing in the kiln | Fired in Fremantle. |
+| 74–100% | Finished red incised vessel with two stones | One of one. Drawn from the land. |
 
 ## Settings (make two videos: desktop and mobile)
 
@@ -39,3 +39,7 @@ Negative / avoid: text, captions, watermark, cuts, scene changes, camera shake, 
 Send me the two MP4s (or tell me they're done and I'll look them up with the
 Higgsfield connector). I'll export them to `frames/desktop` and `frames/mobile`,
 set `COUNT` in main.js, and re-time the captions to where each beat actually lands.
+
+## Generated
+
+Made through the Higgsfield API (`bytedance/seedance-2.5/reference-to-video`) with `image_urls` = the four ref photos, `aspect_ratio` 16:9 and 9:16, `resolution` 1080p, `duration` 10, `generate_audio` false.

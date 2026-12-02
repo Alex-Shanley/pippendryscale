@@ -3,7 +3,7 @@
 Run: `python3 -m http.server` then open http://localhost:8000
 
 ## Status
-- Frames in `frames/` are interim: a slow zoom across the real photos (`python3 make_placeholder_frames.py`). Replace with the Higgsfield video; prompts and reference images are in `higgsfield/`.
+- Hero frames are the Higgsfield Seedance 2.5 video (10 s, 1080p, 151 frames per set at 15 fps), generated from the prompt and reference photos in `higgsfield/`. `make_placeholder_frames.py` rebuilds the older interim photo-zoom frames if needed.
 - Tested in headless Chromium at 1440×900 and 390×844, with and without GSAP. If GSAP fails to load, the page falls back to a static hero with plain series colours. The loader also gives up after 8 s.
 - Nav switches to dark text over sections marked `data-nav="dark"`. Add that attribute to any series whose sampled colour turns out light.
 - Photos come from alexshanley.com/pippin-drysdale (embedded in that page). Series colours and swatches were sampled from them.
